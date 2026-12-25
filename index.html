@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAWAN KUMAR — Cybersecurity SME | 5-Hero Cinematic Showcase</title>
+<style>
+  :root {
+    --bg: #05080f;
+    --surface: rgba(12, 18, 32, 0.72);
+    --surface-strong: rgba(15, 23, 42, 0.9);
+    --border: rgba(255, 255, 255, 0.1);
+    --cyan: #00f0ff;
+    --blue: #38bdf8;
+    --amber: #ffb800;
+    --crimson: #ff2e55;
+    --violet: #b366ff;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --font: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.55;
+  }
+
+  /* Cinematic Ambient Background Canvas */
+  #bg-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Subtle Film Grain & Scanlines */
+  .cinema-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.08), transparent 45%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 3px);
+  }
+
+  /* Top Control HUD */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.5rem;
+    background: rgba(5, 8, 15, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hud-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    font-size: 0.88rem;
+  }
+
+  .hud-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+
+  .hud-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.42rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .btn-primary {
+    background: var(--cyan);
+    color: #05080f;
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.32);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.1);
+    background: var(--cyan);
+  }
+
+  /* Progress Rail */
+  .progress-rail {
+    position: fixed;
+    right: 1.15rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .rail-dot {
+    width: 11px; height: 11px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.35);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+  }
+  .rail-dot.active {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+    transform: scale(1.3);
+  }
+
+  /* Sections */
+  main {
+    position: relative;
+    z-index: 5;
+  }
+
+  section.scene {
+    min-height: 100vh;
+    width: 100%;
+    padding: 5.5rem 1.5rem 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scene-inner {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    opacity: 0;
+    transform: translateY(36px) scale(0.985);
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  section.scene.visible .scene-inner {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Opening Title Card */
+  .hero-opening {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.22em;
+    color: var(--cyan);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    background: rgba(0, 240, 255, 0.08);
+    padding: 0.32rem 0.9rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+
+  .opening-title {
+    font-size: clamp(2.6rem, 7vw, 5.2rem);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1.05;
+    background: linear-gradient(180deg, #ffffff 10%, #bae6fd 65%, var(--cyan) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 40px rgba(0, 240, 255, 0.18);
+  }
+
+  .opening-sub {
+    font-size: clamp(1rem, 2.2vw, 1.35rem);
+    color: #e2e8f0;
+    font-weight: 600;
+    max-width: 780px;
+  }
+
+  .opening-meta {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .opening-actions {
+    margin-top: 0.8rem;
+    display: flex;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Hero Card Layout */
+  .hero-stage {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 2.2rem;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent, var(--cyan));
+    border-radius: 20px;
+    padding: 2.2rem;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 28px 65px rgba(0, 0, 0, 0.58), 0 0 40px color-mix(in srgb, var(--accent, var(--cyan)) 16%, transparent);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-stage::before {
+    content: "";
+    position: absolute;
+    top: -120px; left: -120px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent, var(--cyan)) 24%, transparent), transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem 1rem;
+    border-radius: 16px;
+    background: rgba(5, 8, 15, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+  }
+
+  .hero-emblem {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 1rem;
+    filter: drop-shadow(0 0 22px var(--accent, var(--cyan)));
+    animation: float 4.2s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .scene-tag {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    color: var(--accent, var(--cyan));
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .hero-name {
+    font-size: 1.25rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+
+  .hero-archetype {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+
+  .hero-dossier h2 {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    margin-bottom: 0.5rem;
+    color: #fff;
+  }
+
+  .hero-summary {
+    color: #cbd5e1;
+    font-size: 0.96rem;
+    margin-bottom: 1.25rem;
+    max-width: 640px;
+  }
+
+  .dossier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .dossier-box {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 3px solid var(--accent, var(--cyan));
+    border-radius: 10px;
+    padding: 0.8rem 0.95rem;
+  }
+
+  .dossier-box h4 {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent, var(--cyan));
+    margin-bottom: 0.3rem;
+  }
+
+  .dossier-box p {
+    font-size: 0.86rem;
+    color: #e2e8f0;
+    line-height: 1.4;
+  }
+
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+  }
+
+  /* Finale Team Assembly */
+  .finale-card {
+    text-align: center;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.85), rgba(5, 8, 15, 0.95));
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 22px;
+    padding: 3rem 2rem;
+    box-shadow: 0 0 60px rgba(0, 240, 255, 0.14);
+  }
+
+  .team-lineup {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin: 1.6rem 0;
+  }
+
+  .team-pill {
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--accent, var(--cyan));
+    color: var(--accent, var(--cyan));
+  }
+
+  .role-targets {
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    color: var(--amber);
+    letter-spacing: 0.08em;
+    margin: 0.6rem 0 1.4rem;
+  }
+
+  footer {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: 1.25rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: rgba(5, 8, 15, 0.85);
+  }
+
+  @media (max-width: 860px) {
+    .hero-stage {
+      grid-template-columns: 1fr;
+      padding: 1.5rem;
+      gap: 1.4rem;
+    }
+    .progress-rail { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="cinema-overlay"></div>
+
+<header>
+  <div class="hud-brand">
+    <span class="hud-dot"></span>
+    <span>PAWAN KUMAR // CYBER COMMAND</span>
+  </div>
+  <div class="hud-controls">
+    <button class="btn" id="btn-autoplay">▶ Auto-Play Trailer</button>
+    <button class="btn" id="btn-sound">🔇 Audio Off</button>
+    <a class="btn btn-primary" href="#scene-finale">Contact / Roles</a>
+  </div>
+</header>
+
+<nav class="progress-rail" aria-label="Scene navigation" id="rail"></nav>
+
+<main>
+  <!-- OPENING TITLE CARD -->
+  <section class="scene visible" id="scene-0" data-label="Opening">
+    <div class="scene-inner hero-opening">
+      <div class="eyebrow">5-HERO CINEMATIC RESUME SHOWCASE</div>
+      <h1 class="opening-title">PAWAN KUMAR</h1>
+      <p class="opening-sub">Cybersecurity SME &nbsp;•&nbsp; Red Team &amp; AppSec &nbsp;•&nbsp; 14+ Years Securing Enterprise Environments</p>
+      <p class="opening-meta">He/Him &nbsp;|&nbsp; Hamirpur, Himachal Pradesh, India &nbsp;|&nbsp; SentinelOne · Darktrace · Netskope · Tanium</p>
+      <div class="opening-actions">
+        <a class="btn btn-primary" href="#scene-1">Launch Hero Sequence ↓</a>
+        <button class="btn" id="btn-start-trailer">▶ Play Cinematic Tour</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 1: THE ARMORED TECHNOLOGIST -->
+  <section class="scene" id="scene-1" data-label="Offensive Security" style="--accent: #ff2e55;">
+    <div class="scene-inner">
+      <div class="hero-stage">
+        <div class="hero-visual">
+          <svg class="hero-emblem" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="52" stroke="#ff2e55" stroke-width="3" opacity="0.5"/>
+            <circle cx="60" cy="60" r="40" stroke="#ffb800" stroke-width="2" stroke-dasharray="6 4"/>
+            <polygon points="60,22 92,78 28,78" stroke="#00f0ff" stroke-width="4" fill="rgba(0,240,255,0.12)"/>
+            <circle cx="60" cy="62" r="11" fill="#00f0ff"/>
+          </svg>
+          <div class="scene-tag">Scene 01 // Entry</div>
+          <div class="hero-name">The Armored Technologist</div>
+          <div class="hero-archetype">Offensive Security &amp; Red Team</div>
+        </div>
+        <div class="hero-dossier">
+          <h2>Offensive Security &amp; Red Teaming</h2>
+          <p class="hero-summary">
+            Simulating real-world adversaries before damage happens. Leading Red Team operations, Active Directory pentesting, and Application Security assessments across enterprise environments.
+          </p>
+          <div class="dossier-grid">
+            <div class="dossier-box">
+              <h4>Current Role</h4>
+              <p><strong>Cyber Security Specialist</strong><br>Congruex Asia-Pacific<br>Oct 2019 – Present (7+ yrs)</p>
+            </div>
+            <div class="dossier-box">
+              <h4>Core Specializations</h4>
+              <p>Red Teaming, AD Pentesting, AppSec, Post-Exploitation, Wi-Fi Pentesting &amp; Kali Linux.</p>
+            </div>
+          </div>
+          <div class="badge-row">
+            <span class="badge">CAP (Certified AppSec Practitioner)</span>
+            <span class="badge">CompTIA Pentest+</span>
+            <span class="badge">Active Directory Pentesting</span>
+            <span class="badge">Responsible Red Teaming</span>
+            <span class="badge">Ethical Hacking Essentials</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: THE SENTINEL TACTICIAN -->
+  <section class="scene" id="scene-2" data-label="Threat Defense" style="--accent: #00f0ff;">
+    <div class="scene-inner">
+      <div class="hero-stage">
+        <div class="hero-visual">
+          <svg class="hero-emblem" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="50" stroke="#00f0ff" stroke-width="5"/>
+            <circle cx="60" cy="60" r="36" stroke="#f8fafc" stroke-width="5" opacity="0.85"/>
+            <circle cx="60" cy="60" r="22" fill="#00f0ff" opacity="0.22" stroke="#00f0ff" stroke-width="2"/>
+            <polygon points="60,44 64,56 76,56 66,63 70,75 60,68 50,75 54,63 44,56 56,56" fill="#ffffff"/>
+          </svg>
+          <div class="scene-tag">Scene 02 // Shield</div>
+          <div class="hero-name">The Sentinel Tactician</div>
+          <div class="hero-archetype">Threat Detection &amp; Defense</div>
+        </div>
+        <div class="hero-dossier">
+          <h2>Threat Detection &amp; Incident Response</h2>
+          <p class="hero-summary">
+            Deflecting incoming attacks with continuous monitoring, endpoint hunting, and automated SIEM/SOAR triage to contain and eradicate threats at machine speed.
+          </p>
+          <div class="dossier-grid">
+            <div class="dossier-box">
+              <h4>Security Stack</h4>
+              <p>SentinelOne · Darktrace · Netskope · Tanium · ArcSight SIEM · Nessus · Qualys</p>
+            </div>
+            <div class="dossier-box">
+              <h4>Tactical Capabilities</h4>
+              <p>MITRE ATT&amp;CK mapping, process ancestry hunting, evidence collection &amp; containment.</p>
+            </div>
+          </div>
+          <div class="badge-row">
+            <span class="badge">Tanium Threat Response Analyst (Oct 2026)</span>
+            <span class="badge">SentinelOne Threat Hunting II</span>
+            <span class="badge">Palo Alto Endpoint Security (Sep 2026)</span>
+            <span class="badge">ArcSight ESM 7.6</span>
+            <span class="badge">Fortinet NSE 1–3</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: THE THUNDER SOVEREIGN -->
+  <section class="scene" id="scene-3" data-label="Cloud & Infra" style="--accent: #38bdf8;">
+    <div class="scene-inner">
+      <div class="hero-stage">
+        <div class="hero-visual">
+          <svg class="hero-emblem" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="50" stroke="#38bdf8" stroke-width="2" opacity="0.45"/>
+            <path d="M68 18L36 66H58L52 102L84 54H62L68 18Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+          </svg>
+          <div class="scene-tag">Scene 03 // Power</div>
+          <div class="hero-name">The Thunder Sovereign</div>
+          <div class="hero-archetype">Cloud &amp; Infrastructure Foundation</div>
+        </div>
+        <div class="hero-dossier">
+          <h2>Cloud &amp; Infrastructure Power</h2>
+          <p class="hero-summary">
+            Over a decade of deep enterprise infrastructure engineering—bridging on-premises systems, virtualization, and modern cloud security architectures.
+          </p>
+          <div class="dossier-grid">
+            <div class="dossier-box">
+              <h4>Experience Arc</h4>
+              <p><strong>eClerx</strong> — Sr. System Support Engineer (2012–2019)<br><strong>IMSI (ISB Mohali)</strong> — Desktop Engineer L2 (2012)<br><strong>NetConnect</strong> — Sr. Desktop Engineer (2011–2012)</p>
+            </div>
+            <div class="dossier-box">
+              <h4>Education &amp; Stack</h4>
+              <p><strong>PGP-CC Cloud Computing</strong> — Great Lakes (2022)<br>GCP · Azure · RHCE · Citrix · Windows Server Hyper-V</p>
+            </div>
+          </div>
+          <div class="badge-row">
+            <span class="badge">Google Cloud Platform (GCP)</span>
+            <span class="badge">Microsoft Azure Fundamentals</span>
+            <span class="badge">Citrix CCA-V</span>
+            <span class="badge">BA Arts (HPU)</span>
+            <span class="badge">Hardware &amp; Networking (Jetking)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 4: THE SHADOW OPERATIVE -->
+  <section class="scene" id="scene-4" data-label="AI Security" style="--accent: #b366ff;">
+    <div class="scene-inner">
+      <div class="hero-stage">
+        <div class="hero-visual">
+          <svg class="hero-emblem" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="48" stroke="#b366ff" stroke-width="2.5" opacity="0.6"/>
+            <path d="M60 22L82 48L60 60L38 48L60 22Z" fill="rgba(179,102,255,0.28)" stroke="#b366ff" stroke-width="2"/>
+            <path d="M60 98L82 72L60 60L38 72L60 98Z" fill="rgba(0,240,255,0.25)" stroke="#00f0ff" stroke-width="2"/>
+            <circle cx="60" cy="60" r="7" fill="#ffffff"/>
+          </svg>
+          <div class="scene-tag">Scene 04 // Neural</div>
+          <div class="hero-name">The Shadow Operative</div>
+          <div class="hero-archetype">AI Security &amp; Emerging Threats</div>
+        </div>
+        <div class="hero-dossier">
+          <h2>AI &amp; Emerging Threat Landscape</h2>
+          <p class="hero-summary">
+            Staying ahead of next-generation attack vectors by securing AI pipelines, data security posture (DSPM), and modern automated threat ecosystems.
+          </p>
+          <div class="dossier-grid">
+            <div class="dossier-box">
+              <h4>2026 AI Credentials</h4>
+              <p>Certified Artificial Intelligence Security &amp; Risk (CAISR, Feb 2026) · Certified AI Security Fundamentals (Aug 2026)</p>
+            </div>
+            <div class="dossier-box">
+              <h4>Data &amp; Governance</h4>
+              <p>Certified DSPM Practitioner (Cyera, Sep 2026) · AI Security &amp; Governance (Securiti AI, Apr 2026)</p>
+            </div>
+          </div>
+          <div class="badge-row">
+            <span class="badge">CAISR (2026)</span>
+            <span class="badge">Cyera DSPM Practitioner</span>
+            <span class="badge">Securiti AI Security</span>
+            <span class="badge">API Security Fundamentals</span>
+            <span class="badge">Threat Intelligence Analyst (arcX)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: THE PRECISION MARKSMAN -->
+  <section class="scene" id="scene-5" data-label="Governance" style="--accent: #ffb800;">
+    <div class="scene-inner">
+      <div class="hero-stage">
+        <div class="hero-visual">
+          <svg class="hero-emblem" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="46" stroke="#ffb800" stroke-width="2.5"/>
+            <circle cx="60" cy="60" r="28" stroke="#ffb800" stroke-width="2" stroke-dasharray="5 5"/>
+            <line x1="60" y1="8" x2="60" y2="112" stroke="#ffb800" stroke-width="2"/>
+            <line x1="8" y1="60" x2="112" y2="60" stroke="#ffb800" stroke-width="2"/>
+            <circle cx="60" cy="60" r="6" fill="#ff2e55"/>
+          </svg>
+          <div class="scene-tag">Scene 05 // Precision</div>
+          <div class="hero-name">The Precision Marksman</div>
+          <div class="hero-archetype">Compliance, Risk &amp; 50+ Certs</div>
+        </div>
+        <div class="hero-dossier">
+          <h2>Compliance, Governance &amp; 50+ Certifications</h2>
+          <p class="hero-summary">
+            Every audit, control, and privacy framework locked with precision—backed by 50+ verified industry certifications spanning leadership, fraud prevention, and cyber risk.
+          </p>
+          <div class="dossier-grid">
+            <div class="dossier-box">
+              <h4>Leadership &amp; Privacy</h4>
+              <p>ISO/IEC 27701:2025 Lead Auditor · Information Security Manager · CSCSO · CRPO</p>
+            </div>
+            <div class="dossier-box">
+              <h4>Operational Risk</h4>
+              <p>COFPS (Fraud Prevention) · CPPS (Phishing Prevention) · Proofpoint Email Auth · ITIL 4</p>
+            </div>
+          </div>
+          <div class="badge-row">
+            <span class="badge">50+ Industry Certifications</span>
+            <span class="badge">ISO/IEC 27701:2025 Lead Auditor</span>
+            <span class="badge">CSCSO</span>
+            <span class="badge">CRPO</span>
+            <span class="badge">ISEA Cyber Hygiene</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRAND FINALE -->
+  <section class="scene" id="scene-finale" data-label="Assemble">
+    <div class="scene-inner">
+      <div class="finale-card">
+        <div class="eyebrow">GRAND FINALE // FULL TEAM ASSEMBLY</div>
+        <h2 class="opening-title" style="font-size: clamp(2.1rem, 5vw, 3.8rem); margin-top: 0.7rem;">PAWAN KUMAR</h2>
+        <div class="role-targets">SEEKING: CYBERSECURITY ENGINEER &nbsp;|&nbsp; THREAT ANALYST &nbsp;|&nbsp; INCIDENT ANALYST</div>
+        <p class="opening-meta" style="max-width: 640px; margin: 0 auto;">
+          Protecting Critical Infrastructure &amp; Enterprise Systems — 14+ years of hands-on offense, defense, cloud, and AI security leadership.
+        </p>
+
+        <div class="team-lineup">
+          <span class="team-pill" style="--accent: #ff2e55;">01 · Red Team &amp; AppSec</span>
+          <span class="team-pill" style="--accent: #00f0ff;">02 · Threat Detection</span>
+          <span class="team-pill" style="--accent: #38bdf8;">03 · Cloud &amp; Infra</span>
+          <span class="team-pill" style="--accent: #b366ff;">04 · AI Security</span>
+          <span class="team-pill" style="--accent: #ffb800;">05 · 50+ Certifications</span>
+        </div>
+
+        <div class="opening-actions">
+          <a class="btn btn-primary" href="#scene-0">↑ Replay Sequence</a>
+          <button class="btn" id="btn-copy-summary">📋 Copy LinkedIn Bio</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  PAWAN KUMAR • Cybersecurity SME • Hamirpur, Himachal Pradesh, India • Ready for GitHub Pages &amp; LinkedIn Featured Showcase
+</footer>
+
+<script>
+(() => {
+  // 1. Ambient Holographic Particle Canvas
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 65; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 0.8 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.28,
+      vy: (Math.random() - 0.5) * 0.28,
+      c: Math.random() < 0.65 ? '#00f0ff' : (Math.random() < 0.5 ? '#ffb800' : '#ff2e55')
+    });
+  }
+
+  function animateBg() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      s.x += s.vx; s.y += s.vy;
+      if (s.x < 0) s.x = W; if (s.x > W) s.x = 0;
+      if (s.y < 0) s.y = H; if (s.y > H) s.y = 0;
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = s.c;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(animateBg);
+  }
+  animateBg();
+
+  // 2. Subtle Sci-Fi Web Audio (Opt-in)
+  let audioCtx = null, soundOn = false;
+  function playWhoosh() {
+    if (!soundOn || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(110, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.35);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now + 0.35);
+  }
+
+  const btnSound = document.getElementById('btn-sound');
+  btnSound.onclick = () => {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    soundOn = !soundOn;
+    btnSound.textContent = soundOn ? '🔊 Audio On' : '🔇 Audio Off';
+    if (soundOn) playWhoosh();
+  };
+
+  // 3. Scroll Reveal & Progress Rail
+  const scenes = Array.from(document.querySelectorAll('section.scene'));
+  const rail = document.getElementById('rail');
+  let activeIdx = 0;
+
+  scenes.forEach((sec, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'rail-dot' + (i === 0 ? ' active' : '');
+    dot.title = sec.dataset.label || `Scene ${i}`;
+    dot.onclick = () => sec.scrollIntoView({ behavior: 'smooth' });
+    rail.appendChild(dot);
+  });
+  const dots = Array.from(document.querySelectorAll('.rail-dot'));
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        const idx = scenes.indexOf(entry.target);
+        if (idx !== -1 && idx !== activeIdx) {
+          activeIdx = idx;
+          dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+          playWhoosh();
+        }
+      }
+    });
+  }, { threshold: 0.35 });
+  scenes.forEach(s => obs.observe(s));
+
+  // 4. Auto-Play Trailer Mode
+  let autoTimer = null;
+  const btnAuto = document.getElementById('btn-autoplay');
+  const btnStartTrailer = document.getElementById('btn-start-trailer');
+
+  function toggleAutoPlay() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+      btnAuto.textContent = '▶ Auto-Play Trailer';
+    } else {
+      btnAuto.textContent = '⏸ Stop Trailer';
+      autoTimer = setInterval(() => {
+        const next = (activeIdx + 1) % scenes.length;
+        scenes[next].scrollIntoView({ behavior: 'smooth' });
+      }, 4500);
+    }
+  }
+  btnAuto.onclick = toggleAutoPlay;
+  btnStartTrailer.onclick = () => {
+    scenes[1].scrollIntoView({ behavior: 'smooth' });
+    if (!autoTimer) toggleAutoPlay();
+  };
+
+  // 5. Copy LinkedIn Bio Helper
+  document.getElementById('btn-copy-summary').onclick = (e) => {
+    const bio = `Pawan Kumar | Cybersecurity SME | Red Team & AppSec | SentinelOne · Darktrace · Netskope · Tanium | CAP · CompTIA Pentest+ | 14+ Years Securing Enterprise Environments. Seeking Cybersecurity Engineer, Threat Analyst, or Incident Analyst roles.`;
+    navigator.clipboard?.writeText(bio).then(() => {
+      e.target.textContent = '✓ Copied to Clipboard!';
+      setTimeout(() => e.target.textContent = '📋 Copy LinkedIn Bio', 2200);
+    }).catch(() => {});
+  };
+})();
+</script>
+</body>
+</html>
